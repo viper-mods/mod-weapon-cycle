@@ -2,6 +2,6 @@
 id = "weapon-cycle"
 dll = "viper_weapon_cycle.dll"
 name = "Weapon Loadout Switcher"
-description = "Cycle between multiple owned weapons of the same type (e.g. multiple pistols, rifles, shotguns, SMGs, melee) without dropping your current gun. Press Alt+PageDown / Alt+PageUp to cycle within your held category, or Ctrl+F7 (or the menu key the launcher assigns) for the grouped Loadout Switcher menu (all keys rebindable)."
+description = "Cycle between multiple owned weapons of the same type (e.g. multiple pistols, rifles, shotguns, SMGs, melee) without dropping your current gun. Press Num + / Num - to cycle within your held category, or the menu key the launcher assigns for the grouped Loadout Switcher menu (all keys rebindable)."
 license = "GPL-3.0-or-later"
 abi = 2

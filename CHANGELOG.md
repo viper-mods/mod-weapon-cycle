@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.1.4
+
+- Built on VIper framework 9d713180: menu text that is too long now shrinks, then ends in "…".
+- New default keys, plain number-pad keys: Next in Category **Num +** (was Alt+PageDown),
+  Previous in Category **Num -** (was Alt+PageUp). With Keyboard and Mouse Settings, Alt also
+  switched shoulders. The menu's own key, used only when the launcher gives it none, is **F6**
+  (was Ctrl+F7). This mod never wrote its keys into the settings file, so a key there is one you
+  set yourself and stays. The menu shows the keys you actually have.
+
 ## v0.1.3
 
 - Menu text fits on screen: the title is "Weapon Switcher" (the weapon in your hand is in the

@@ -3,14 +3,14 @@
 //! dropping your current weapon.
 //!
 //! Default keys (all rebindable in VIper's Key Bindings tab or `mods/viper_weapon_cycle.toml`):
-//! - **Alt+PageDown**: Next owned weapon in current weapon category
-//! - **Alt+PageUp**: Previous owned weapon in current weapon category
+//! - **NumpadAdd** (Num +): Next owned weapon in current weapon category
+//! - **NumpadSubtract** (Num -): Previous owned weapon in current weapon category
+//! - **F6** (`menu`): Open the Owned Loadout Switcher menu (grouped by weapon type). The launcher
+//!   gives the menu a free key; F6 applies only when it has none.
 //!
-//! (Plain PageUp / PageDown shift gears in the Manual Transmission mod.)
-//! - **Ctrl+F7** (`menu`): Open the Owned Loadout Switcher menu (grouped by weapon type). The
-//!   launcher normally gives the menu a free F5-F12 key; Ctrl+F7 applies when it has none left
-//!   (or the game is started without it). It was F10, which seven other store mods' menus also
-//!   compile in, so two menus opened on one key.
+//! Defaults are plain keys: Keyboard and Mouse Settings binds Ctrl (dive), Shift (sprint) and Alt
+//! (switch shoulder), so a chord also pressed a game action. PageUp / PageDown shift gears in the
+//! Manual Transmission mod.
 
 #![no_std]
 
@@ -48,10 +48,11 @@ struct State {
     menu_key: String,
 }
 
-const NEXT_KEY: &str = "Alt+PageDown";
-const PREV_KEY: &str = "Alt+PageUp";
-/// Outside the launcher's F5-F12 pool, and no other store mod uses it.
-const MENU_KEY: &str = "Ctrl+F7";
+/// Number-pad + / - (Alt+PageDown / Alt+PageUp in 0.1.1-0.1.3, PageDown / PageUp before).
+const NEXT_KEY: &str = "NumpadAdd";
+const PREV_KEY: &str = "NumpadSubtract";
+/// The menu key when the launcher gives none (Ctrl+F7 in 0.1.2-0.1.3, F10 before): a plain key.
+const MENU_KEY: &str = "F6";
 
 /// A `[keys]` entry as text for the player: the default when unset, "no key" when unbound, else
 /// its first key.
@@ -59,10 +60,23 @@ fn key_label(raw: Option<&str>, default: &str) -> String {
     let v = raw.map(str::trim).unwrap_or(default);
     let first = v.split(',').next().unwrap_or("").trim();
     if first.is_empty() || first.eq_ignore_ascii_case("none") {
-        String::from("no key")
-    } else {
-        first.to_string()
+        return String::from("no key");
     }
+    // The number pad as the player reads it: `Num +` for `NumpadAdd`, `Num 7` for `Numpad7`.
+    let lower = first.to_ascii_lowercase();
+    if let Some(rest) = lower.strip_prefix("numpad").or_else(|| lower.strip_prefix("num")) {
+        let sym = match rest {
+            "divide" | "slash" => "/",
+            "multiply" | "star" => "*",
+            "subtract" | "minus" => "-",
+            "add" | "plus" => "+",
+            "decimal" | "dot" => ".",
+            d if d.len() == 1 && d.as_bytes()[0].is_ascii_digit() => d,
+            _ => return first.to_string(),
+        };
+        return format!("Num {sym}");
+    }
+    first.to_string()
 }
 
 impl State {
@@ -72,8 +86,8 @@ impl State {
             allow_multi_slot: true,
             open_groups: Vec::new(),
             open_group_weapons: Vec::new(),
-            next_key: String::from(NEXT_KEY),
-            prev_key: String::from(PREV_KEY),
+            next_key: key_label(None, NEXT_KEY),
+            prev_key: key_label(None, PREV_KEY),
             menu_key: String::from(MENU_KEY),
         }
     }
@@ -324,15 +338,33 @@ fn register(m: &mut Mod) {
     });
 
     let s_next = Rc::clone(&state);
-    m.action("next_weapon_in_category", Chord::new(Key::PageDown).alt(), move |g| {
+    m.action("next_weapon_in_category", Chord::new(Key::NumpadAdd), move |g| {
         cycle_current_category(g, &mut s_next.borrow_mut(), 1)
     });
 
     let s_prev = Rc::clone(&state);
-    m.action("prev_weapon_in_category", Chord::new(Key::PageUp).alt(), move |g| {
+    m.action("prev_weapon_in_category", Chord::new(Key::NumpadSubtract), move |g| {
         cycle_current_category(g, &mut s_prev.borrow_mut(), -1)
     });
 
     let s_menu = Rc::clone(&state);
-    m.menu(Chord::new(Key::F7).ctrl(), LoadoutMenu { state: s_menu });
+    m.menu(Key::F6, LoadoutMenu { state: s_menu });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use viper::Binding;
+
+    #[test]
+    fn defaults_are_plain_keys_and_read_well() {
+        for (k, want) in [(NEXT_KEY, "Num +"), (PREV_KEY, "Num -"), (MENU_KEY, "F6")] {
+            let c: Chord = k.parse().unwrap();
+            assert!(!c.ctrl && !c.shift && !c.alt, "{k} is a chord");
+            assert_eq!(key_label(None, k), want);
+        }
+        assert_eq!(key_label(Some("Alt+PageDown"), NEXT_KEY), "Alt+PageDown", "a chosen key is shown");
+        assert_eq!(key_label(Some("none"), NEXT_KEY), "no key");
+        let _ = Binding::from(Key::F6);
+    }
 }
