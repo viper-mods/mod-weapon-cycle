@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.3
+
+- Menu text fits on screen: the title is "Weapon Switcher" (the weapon in your hand is in the
+  row descriptions), and the rows are "Next in Category", "Previous in Category" and
+  "Multiple Weapons per Slot".
+
 ## v0.1.2
 
 - The Loadout Switcher menu's own key is now Ctrl+F7 (was F10). The launcher gives each mod's

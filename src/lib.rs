@@ -170,17 +170,17 @@ impl LoadoutMenu {
 
         let mut rows: Vec<Row> = Vec::new();
         rows.push(
-            Row::action("Next Weapon in Current Category")
+            Row::action("Next in Category")
                 .detail(st.next_key.clone())
-                .description("Cycles to the next owned weapon of the same type you are holding"),
+                .description(format!("Cycles to the next owned weapon of the type you hold (now: {cur_held})")),
         );
         rows.push(
-            Row::action("Previous Weapon in Current Category")
+            Row::action("Previous in Category")
                 .detail(st.prev_key.clone())
-                .description("Cycles to the previous owned weapon of the same type you are holding"),
+                .description(format!("Cycles to the previous owned weapon of the type you hold (now: {cur_held})")),
         );
         rows.push(
-            Row::toggle("Allow Multiple Weapons per Slot", st.allow_multi_slot)
+            Row::toggle("Multiple Weapons per Slot", st.allow_multi_slot)
                 .description("Disables GTA VI's 1-weapon-per-slot cap so you can carry multiple pistols/rifles"),
         );
 
@@ -199,7 +199,8 @@ impl LoadoutMenu {
             );
         }
 
-        Page::new(PAGE_MAIN, format!("Weapon Switcher ({cur_held})"), rows)
+        // Titles show about 18 characters, rows about 28: the held weapon is in the descriptions.
+        Page::new(PAGE_MAIN, "Weapon Switcher", rows)
     }
 
     fn build_group(&self, g: &Game<'_>, grp_name: &str) -> Page {
