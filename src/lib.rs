@@ -7,7 +7,10 @@
 //! - **Alt+PageUp**: Previous owned weapon in current weapon category
 //!
 //! (Plain PageUp / PageDown shift gears in the Manual Transmission mod.)
-//! - **F10**: Open the Owned Loadout Switcher menu (grouped by weapon type)
+//! - **Ctrl+F7** (`menu`): Open the Owned Loadout Switcher menu (grouped by weapon type). The
+//!   launcher normally gives the menu a free F5-F12 key; Ctrl+F7 applies when it has none left
+//!   (or the game is started without it). It was F10, which seven other store mods' menus also
+//!   compile in, so two menus opened on one key.
 
 #![no_std]
 
@@ -42,10 +45,13 @@ struct State {
     /// The cycle keys as bound, for the menu.
     next_key: String,
     prev_key: String,
+    menu_key: String,
 }
 
 const NEXT_KEY: &str = "Alt+PageDown";
 const PREV_KEY: &str = "Alt+PageUp";
+/// Outside the launcher's F5-F12 pool, and no other store mod uses it.
+const MENU_KEY: &str = "Ctrl+F7";
 
 /// A `[keys]` entry as text for the player: the default when unset, "no key" when unbound, else
 /// its first key.
@@ -68,6 +74,7 @@ impl State {
             open_group_weapons: Vec::new(),
             next_key: String::from(NEXT_KEY),
             prev_key: String::from(PREV_KEY),
+            menu_key: String::from(MENU_KEY),
         }
     }
 
@@ -112,7 +119,7 @@ fn cycle_current_category(g: &Game<'_>, st: &mut State, dir: i32) -> Result<()> 
     st.ensure_catalog(g);
     let me = g.player()?;
     let Some(cur) = me.weapon_in_hand()? else {
-        let _ = g.notify("Hold a weapon first (or press F10 for Loadout Switcher)");
+        let _ = g.notify(&format!("Hold a weapon first (or press {} for Loadout Switcher)", st.menu_key));
         return Ok(());
     };
     let group_name = st
@@ -300,6 +307,7 @@ fn register(m: &mut Mod) {
         let mut st = state.borrow_mut();
         st.next_key = key_label(m.key_setting("next_weapon_in_category"), NEXT_KEY);
         st.prev_key = key_label(m.key_setting("prev_weapon_in_category"), PREV_KEY);
+        st.menu_key = key_label(m.key_setting("menu"), MENU_KEY);
     }
 
     let s_start = Rc::clone(&state);
@@ -325,5 +333,5 @@ fn register(m: &mut Mod) {
     });
 
     let s_menu = Rc::clone(&state);
-    m.menu(Key::F10, LoadoutMenu { state: s_menu });
+    m.menu(Chord::new(Key::F7).ctrl(), LoadoutMenu { state: s_menu });
 }

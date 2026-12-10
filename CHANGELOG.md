@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.2
+
+- The Loadout Switcher menu's own key is now Ctrl+F7 (was F10). The launcher gives each mod's
+  menu a free F5-F12 key, but only while one is left; past that a menu falls back to the key
+  built into the mod, and F10 is built into Aircraft Tools and six other mods, so their menus
+  opened together. A menu key the launcher assigned, or one you set yourself, is kept.
+- The "hold a weapon first" hint names the menu key you actually have.
+
 ## v0.1.1
 
 - New default keys for cycling: Alt+PageDown (next) and Alt+PageUp (previous), was PageDown /
