@@ -3,8 +3,10 @@
 //! dropping your current weapon.
 //!
 //! Default keys (all rebindable in VIper's Key Bindings tab or `mods/viper_weapon_cycle.toml`):
-//! - **PageDown**: Next owned weapon in current weapon category
-//! - **PageUp**: Previous owned weapon in current weapon category
+//! - **Alt+PageDown**: Next owned weapon in current weapon category
+//! - **Alt+PageUp**: Previous owned weapon in current weapon category
+//!
+//! (Plain PageUp / PageDown shift gears in the Manual Transmission mod.)
 //! - **F10**: Open the Owned Loadout Switcher menu (grouped by weapon type)
 
 #![no_std]
@@ -19,7 +21,7 @@ use alloc::vec::Vec;
 use core::cell::RefCell;
 
 use viper::menu::{Event, Menu, MenuHandler, Page, Row};
-use viper::{Game, Key, Mod, Result, Weapon, WeaponModel};
+use viper::{Chord, Game, Key, Mod, Result, Weapon, WeaponModel};
 
 viper::register!(register);
 
@@ -37,6 +39,24 @@ struct State {
     /// Currently open category list in the menu.
     open_groups: Vec<String>,
     open_group_weapons: Vec<WeaponModel>,
+    /// The cycle keys as bound, for the menu.
+    next_key: String,
+    prev_key: String,
+}
+
+const NEXT_KEY: &str = "Alt+PageDown";
+const PREV_KEY: &str = "Alt+PageUp";
+
+/// A `[keys]` entry as text for the player: the default when unset, "no key" when unbound, else
+/// its first key.
+fn key_label(raw: Option<&str>, default: &str) -> String {
+    let v = raw.map(str::trim).unwrap_or(default);
+    let first = v.split(',').next().unwrap_or("").trim();
+    if first.is_empty() || first.eq_ignore_ascii_case("none") {
+        String::from("no key")
+    } else {
+        first.to_string()
+    }
 }
 
 impl State {
@@ -46,6 +66,8 @@ impl State {
             allow_multi_slot: true,
             open_groups: Vec::new(),
             open_group_weapons: Vec::new(),
+            next_key: String::from(NEXT_KEY),
+            prev_key: String::from(PREV_KEY),
         }
     }
 
@@ -142,12 +164,12 @@ impl LoadoutMenu {
         let mut rows: Vec<Row> = Vec::new();
         rows.push(
             Row::action("Next Weapon in Current Category")
-                .detail("PgDn")
+                .detail(st.next_key.clone())
                 .description("Cycles to the next owned weapon of the same type you are holding"),
         );
         rows.push(
             Row::action("Previous Weapon in Current Category")
-                .detail("PgUp")
+                .detail(st.prev_key.clone())
                 .description("Cycles to the previous owned weapon of the same type you are holding"),
         );
         rows.push(
@@ -274,6 +296,11 @@ impl MenuHandler for LoadoutMenu {
 
 fn register(m: &mut Mod) {
     let state = Rc::new(RefCell::new(State::new()));
+    {
+        let mut st = state.borrow_mut();
+        st.next_key = key_label(m.key_setting("next_weapon_in_category"), NEXT_KEY);
+        st.prev_key = key_label(m.key_setting("prev_weapon_in_category"), PREV_KEY);
+    }
 
     let s_start = Rc::clone(&state);
     m.on_start(move |g| {
@@ -288,12 +315,12 @@ fn register(m: &mut Mod) {
     });
 
     let s_next = Rc::clone(&state);
-    m.action("next_weapon_in_category", Key::PageDown, move |g| {
+    m.action("next_weapon_in_category", Chord::new(Key::PageDown).alt(), move |g| {
         cycle_current_category(g, &mut s_next.borrow_mut(), 1)
     });
 
     let s_prev = Rc::clone(&state);
-    m.action("prev_weapon_in_category", Key::PageUp, move |g| {
+    m.action("prev_weapon_in_category", Chord::new(Key::PageUp).alt(), move |g| {
         cycle_current_category(g, &mut s_prev.borrow_mut(), -1)
     });
 
