@@ -1,0 +1,7 @@
+# What the VIper marketplace needs to know about this mod. The version is the one in Cargo.toml.
+id = "weapon-cycle"
+dll = "viper_weapon_cycle.dll"
+name = "Weapon Loadout Switcher"
+description = "Cycle between multiple owned weapons of the same type (e.g. multiple pistols, rifles, shotguns, SMGs, melee) without dropping your current gun. Press PageDown / PageUp to cycle within your held category, or F10 for the grouped Loadout Switcher menu (all keys rebindable)."
+license = "GPL-3.0-or-later"
+abi = 2
