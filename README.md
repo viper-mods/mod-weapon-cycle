@@ -26,3 +26,7 @@ Don't edit `.github/` or `CODEOWNERS`: they come from the VIper template.
 ## License
 
 GPL-3.0-or-later. See `LICENSE`.
+
+## Credits
+
+- **Zain** (`@zain37`, [Discord](https://discord.com/users/266222405570002949)) — original Weapon Loadout Switcher request
